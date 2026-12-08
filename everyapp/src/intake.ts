@@ -11,7 +11,7 @@ export const isPdf = (f: { name: string; mime: string }) => /pdf/i.test(f.mime) 
 export const isImage = (f: { name: string; mime: string }) => /^image\//i.test(f.mime) || IMAGE_EXT.test(f.name);
 const isHeic = (f: { name: string; mime: string }) => /\.(heic|heif)$/i.test(f.name) || /hei[cf]/i.test(f.mime);
 
-type Env = Pick<ReceiptsEnv, "DB" | "FILES" | "IMAGES" | "READS">;
+type Env = Pick<ReceiptsEnv, "DB" | "files" | "IMAGES" | "READS">;
 
 async function insert(env: Env, user: Row, v: { key: string; thumb?: string | null; mime: string; name: string; source: string; subject?: string | null }) {
   const s = user.settings || {}; const id = db.uuid();
@@ -34,9 +34,9 @@ async function splitPdf(data: Bytes): Promise<Bytes[]> {
 
 /** Store a receipt image (already upright and flattened by normalizeImage) with its thumbnail. */
 export async function storeImage(env: Env, userId: string, img: Bytes) {
-  const key = await storage.put(env.FILES, userId, img, "jpg", "image/jpeg");
+  const key = await storage.put(env.files, userId, img, "jpg", "image/jpeg");
   let thumb: string | null = null;
-  try { thumb = await storage.put(env.FILES, userId, await images.thumbnail(env.IMAGES, img), "jpg", "image/jpeg"); } catch (e) { console.warn("thumbnail", (e as Error).message); }
+  try { thumb = await storage.put(env.files, userId, await images.thumbnail(env.IMAGES, img), "jpg", "image/jpeg"); } catch (e) { console.warn("thumbnail", (e as Error).message); }
   return { key, thumb };
 }
 
@@ -52,7 +52,7 @@ export async function addFiles(env: Env, user: Row, files: InFile[], { source = 
         const parts = split ? await splitPdf(f.data) : [f.data];
         if (!parts.length) throw new Error("empty PDF");
         for (let i = 0; i < parts.length; i++) {
-          const key = await storage.put(env.FILES, user.id, parts[i]!, "pdf", "application/pdf");
+          const key = await storage.put(env.files, user.id, parts[i]!, "pdf", "application/pdf");
           const name = split && parts.length > 1 ? `${f.name} · p${i + 1}` : f.name;
           ids.push(await insert(env, user, { key, mime: "application/pdf", name, source, subject }));
         }
@@ -74,7 +74,7 @@ export async function addFiles(env: Env, user: Row, files: InFile[], { source = 
 
 /** A receipt that exists only as email text (e-receipts from airlines, Uber, hotels). */
 export async function addText(env: Env, user: Row, text: string, { name, subject }: { name: string; subject: string | null }) {
-  const key = await storage.put(env.FILES, user.id, new TextEncoder().encode(text), "txt", "text/plain; charset=utf-8");
+  const key = await storage.put(env.files, user.id, new TextEncoder().encode(text), "txt", "text/plain; charset=utf-8");
   const id = await insert(env, user, { key, mime: "text/plain", name, source: "email", subject });
   await env.READS.send({ id });
   return id;

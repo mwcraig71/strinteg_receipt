@@ -10,7 +10,7 @@ import LOGO_INVERT from "../../public/logo-invert.png?inline";
 
 const fromDataUrl = (u: string) => { const b = atob(u.slice(u.indexOf(",") + 1)); const out = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; };
 
-const FILES: Record<string, [BodyInit | (() => BodyInit), string, string]> = {
+const files: Record<string, [BodyInit | (() => BodyInit), string, string]> = {
   "/": [INDEX, "text/html; charset=utf-8", "no-store"],
   "/app.js": [APP_JS, "text/javascript; charset=utf-8", "no-cache"],
   "/app.css": [APP_CSS, "text/css; charset=utf-8", "no-cache"],
@@ -21,7 +21,7 @@ const FILES: Record<string, [BodyInit | (() => BodyInit), string, string]> = {
 };
 
 export function serve(path: string): Response | null {
-  const f = FILES[path === "/index.html" ? "/" : path];
+  const f = files[path === "/index.html" ? "/" : path];
   if (!f) return null;
   const body = typeof f[0] === "function" ? f[0]() : f[0];
   return new Response(body, { headers: { "Content-Type": f[1], "Cache-Control": f[2] } });

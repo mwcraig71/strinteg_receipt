@@ -2,7 +2,7 @@
 // these are the ones the app reads, typed here so tests and tsc agree.
 interface ReceiptsEnv {
   DB: D1Database;
-  FILES: R2Bucket;
+  files: R2Bucket;
   IMAGES: ImagesBinding;
   READS: Queue<{ id: string }>;
   INBOUND_ADDRESS?: string;

@@ -8,7 +8,7 @@ import * as storage from "./storage.ts";
 import type { Claude } from "./reader.ts";
 import type { Row } from "./lists.ts";
 
-type Env = Pick<ReceiptsEnv, "DB" | "FILES" | "IMAGES">;
+type Env = Pick<ReceiptsEnv, "DB" | "files" | "IMAGES">;
 const STALE_MS = 10 * 60e3; // a read still "reading" after this was interrupted
 
 const b64 = (u: Bytes) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -20,7 +20,7 @@ async function claim(env: Env, id: string): Promise<Row | null> {
 }
 
 export async function processOne(env: Env, claude: Claude | null, rec: Row) {
-  const file = await storage.get(env.FILES, rec.file_key);
+  const file = await storage.get(env.files, rec.file_key);
   const careful = rec.read_mode === "careful";
   let out;
   if (rec.mime.startsWith("text/")) out = await reader.read(claude, { rec, emailText: new TextDecoder().decode(file), careful });

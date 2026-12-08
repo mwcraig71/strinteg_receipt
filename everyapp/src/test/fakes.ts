@@ -57,6 +57,6 @@ export function fakeQueue() {
 
 export function fakeEnv(extra: Partial<ReceiptsEnv> = {}) {
   const img = fakeImages();
-  const env = { DB: fakeD1(), FILES: fakeR2(), IMAGES: img.images, READS: fakeQueue(), INBOUND_ADDRESS: "receipts@strinteg.dev", ...extra };
-  return { env: env as ReceiptsEnv, files: env.FILES as ReturnType<typeof fakeR2>, queue: env.READS as ReturnType<typeof fakeQueue>, imageCalls: img.calls };
+  const env = { DB: fakeD1(), files: fakeR2(), IMAGES: img.images, READS: fakeQueue(), INBOUND_ADDRESS: "receipts@strinteg.dev", ...extra };
+  return { env: env as ReceiptsEnv, files: env.files as ReturnType<typeof fakeR2>, queue: env.READS as ReturnType<typeof fakeQueue>, imageCalls: img.calls };
 }

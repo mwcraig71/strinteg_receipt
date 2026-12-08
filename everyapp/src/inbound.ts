@@ -6,7 +6,7 @@ import * as db from "./db.ts";
 import * as intake from "./intake.ts";
 import type { Row } from "./lists.ts";
 
-type Env = Pick<ReceiptsEnv, "DB" | "FILES" | "IMAGES" | "READS" | "INBOUND_ADDRESS">;
+type Env = Pick<ReceiptsEnv, "DB" | "files" | "IMAGES" | "READS" | "INBOUND_ADDRESS">;
 export interface InboundMessage { from: string; to: string; raw: ReadableStream<Uint8Array> | Bytes | string }
 
 export function htmlToText(html: string | undefined) {
