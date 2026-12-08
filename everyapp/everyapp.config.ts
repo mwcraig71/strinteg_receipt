@@ -12,7 +12,9 @@ export default defineEveryApp({
   publicAssets: ["/everyapp-icon.svg"],
   resources: {
     d1: ["DB"],
-    r2: ["FILES"],
+    // Lowercase: the deploy names the build's placeholder bucket after the binding, and
+    // bucket names must be lowercase (an upper-case binding fails `cf build`).
+    r2: ["files"],
     images: ["IMAGES"],
     queues: [{ name: "READS", consumer: { maxBatchSize: 1, maxConcurrency: 3, maxRetries: 4, retryDelay: 30 } }],
   },

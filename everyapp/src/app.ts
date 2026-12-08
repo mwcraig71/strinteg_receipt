@@ -91,7 +91,7 @@ async function periodReceipts(env: ReceiptsEnv, userId: string, from: string, to
 async function packFiles(env: ReceiptsEnv, rows: Row[]): Promise<PackFile[]> {
   const out: PackFile[] = [];
   for (const r of rows) {
-    const data = await storage.get(env.FILES, r.file_key);
+    const data = await storage.get(env.files, r.file_key);
     if (r.mime.startsWith("text/")) out.push({ kind: "txt", data });
     else if (r.mime === "application/pdf") out.push({ kind: "pdf", data });
     else out.push({ kind: "jpg", data: await images.packageJpeg(env.IMAGES, data, r.edits) });
@@ -161,7 +161,7 @@ async function api(request: Request, env: ReceiptsEnv, me: Row, deps: Deps, url:
       const rows = await db.q(env.DB, `SELECT id, file_key, thumb_key, status FROM receipts WHERE user_id=? AND id IN (${db.marks(ids.length)})`, me.id, ...ids);
       const ok = rows.filter((r) => !LOCKED.has(r.status));
       if (ok.length) await db.run(env.DB, `DELETE FROM receipts WHERE user_id=? AND id IN (${db.marks(ok.length)})`, me.id, ...ok.map((r) => r.id));
-      await storage.remove(env.FILES, ...ok.flatMap((r) => [r.file_key, r.thumb_key])).catch(() => {});
+      await storage.remove(env.files, ...ok.flatMap((r) => [r.file_key, r.thumb_key])).catch(() => {});
       return json({ deleted: ok.map((r) => r.id), locked: rows.length - ok.length });
     }
     case "GET /receipts/:id":
@@ -193,7 +193,7 @@ async function api(request: Request, env: ReceiptsEnv, me: Row, deps: Deps, url:
       const r = await own(env, me, b!);
       if (LOCKED.has(r.status)) return err(409, "This receipt is part of a submission. Withdraw the submission first.");
       await db.run(env.DB, "DELETE FROM receipts WHERE id=? AND user_id=?", r.id, me.id);
-      await storage.remove(env.FILES, r.file_key, r.thumb_key).catch(() => {});
+      await storage.remove(env.files, r.file_key, r.thumb_key).catch(() => {});
       return json({ ok: true });
     }
     case "POST /receipts/:id/read": {
@@ -221,19 +221,19 @@ async function api(request: Request, env: ReceiptsEnv, me: Row, deps: Deps, url:
       const rb = typeof bd.with === "string" ? await db.one(env.DB, "SELECT * FROM receipts WHERE id=? AND user_id=?", bd.with, me.id) : null;
       if (!rb || ra.id === rb.id) return err(400, "Pick another receipt to join.");
       if ([ra, rb].some((r) => LOCKED.has(r.status) || !r.mime.startsWith("image/"))) return err(409, "Only unsubmitted scanned receipts can be joined.");
-      const pa = await images.prepare(env.IMAGES, await storage.get(env.FILES, ra.file_key), { rot: ra.edits.rot, trim: false, enhance: false });
-      const pb = await images.prepare(env.IMAGES, await storage.get(env.FILES, rb.file_key), { rot: rb.edits.rot, trim: false, enhance: false });
+      const pa = await images.prepare(env.IMAGES, await storage.get(env.files, ra.file_key), { rot: ra.edits.rot, trim: false, enhance: false });
+      const pb = await images.prepare(env.IMAGES, await storage.get(env.files, rb.file_key), { rot: rb.edits.rot, trim: false, enhance: false });
       const { key, thumb } = await intake.storeImage(env, me.id, await images.stack(env.IMAGES, pa.data, pb.data));
       await db.run(env.DB, `UPDATE receipts SET file_key=?, thumb_key=?, original_name=?, edits='{"rot":0,"crop":null,"trim":true,"enhance":true,"boost":false}', result=NULL, status='queued', read_mode='standard', attempts=0, updated_at=? WHERE id=?`,
         key, thumb, ra.original_name.replace(/ · p\d+$/, "") + " (joined)", db.now(), ra.id);
       await db.run(env.DB, "DELETE FROM receipts WHERE id=? AND user_id=?", rb.id, me.id);
-      await storage.remove(env.FILES, ra.file_key, ra.thumb_key, rb.file_key, rb.thumb_key).catch(() => {});
+      await storage.remove(env.files, ra.file_key, ra.thumb_key, rb.file_key, rb.thumb_key).catch(() => {});
       await env.READS.send({ id: ra.id });
       return json(await fresh(env, ra.id));
     }
     case "GET /receipts/:id/image": {
       const r = await own(env, me, b!);
-      const file = await storage.get(env.FILES, r.file_key);
+      const file = await storage.get(env.files, r.file_key);
       if (r.mime.startsWith("text/")) return new Response(file, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } });
       if (r.mime === "application/pdf") return new Response(file, { headers: { "Content-Type": "application/pdf", "Cache-Control": "private, no-store" } });
       let extra = {};
@@ -244,7 +244,7 @@ async function api(request: Request, env: ReceiptsEnv, me: Row, deps: Deps, url:
     case "GET /receipts/:id/thumb": {
       const r = await own(env, me, b!);
       if (!r.thumb_key) return new Response(null, { status: 204 });
-      return new Response(await storage.get(env.FILES, r.thumb_key), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } });
+      return new Response(await storage.get(env.files, r.thumb_key), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" } });
     }
 
     case "GET /period": {
