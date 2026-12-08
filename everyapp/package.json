@@ -22,7 +22,7 @@
     "@cloudflare/vite-plugin": "2.0.0-beta.sha-91c870c02",
     "@cloudflare/workers-types": "^4.20251014.0",
     "@types/node": "^22.18.13",
-    "cf": "1.0.0-beta.30",
+    "cf": "1.0.0-beta.14",
     "everyapp": "0.4.3",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
