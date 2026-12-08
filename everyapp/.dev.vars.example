@@ -1,0 +1,2 @@
+# Local runs only (pnpm dev). Without a key, reads return a canned example.
+ANTHROPIC_API_KEY=

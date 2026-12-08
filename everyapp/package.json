@@ -1,0 +1,31 @@
+{
+  "name": "receipts",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "dev": "everyapp dev",
+    "deploy": "everyapp deploy",
+    "build": "vite build --mode development",
+    "test": "vitest run",
+    "types:check": "cf workers types && tsc --noEmit"
+  },
+  "dependencies": {
+    "@every-app/sdk": "0.4.3",
+    "exceljs": "^4.4.0",
+    "fflate": "^0.8.2",
+    "pdf-lib": "^1.17.1",
+    "postal-mime": "^2.4.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-beta.sha-91c870c02",
+    "@cloudflare/workers-types": "^4.20251014.0",
+    "@types/node": "^22.18.13",
+    "cf": "1.0.0-beta.30",
+    "everyapp": "0.4.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  }
+}

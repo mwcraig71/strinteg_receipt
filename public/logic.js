@@ -1,8 +1,9 @@
 /* Receipt rules shared by the server (Node) and the web page (browser). */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.ReceiptLogic = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ReceiptLogic = api; // the page, and the EveryApp Worker (everyapp/src/lists.ts)
+})(typeof globalThis !== 'undefined' ? globalThis : typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const SPREAD = 'SPREAD';
   const r2 = (n) => Math.round(n * 100) / 100;
