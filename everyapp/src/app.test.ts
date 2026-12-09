@@ -62,6 +62,9 @@ describe("receipts app", () => {
     const me = (await (await handle(req("/api/me"), env, pat, deps())).json()) as { user: { email: string; name: string }; inboundAddress: string };
     expect(me.user).toEqual({ email: "pat@strinteg.com", name: "Pat Smith" });
     expect(me.inboundAddress).toMatch(/^receipts\+[0-9a-f]{10}@strinteg\.dev$/);
+    const { env: withGateway } = fakeEnv({ GATEWAY_URL: "https://apps.strinteg.dev/" });
+    const me2 = (await (await handle(req("/api/me"), withGateway, pat, deps())).json()) as { gatewayUrl: string };
+    expect(me2.gatewayUrl).toBe("https://apps.strinteg.dev");
   });
 
   it("uploads, queues and reads a receipt through Claude", async () => {

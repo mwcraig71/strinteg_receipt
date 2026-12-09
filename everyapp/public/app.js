@@ -35,6 +35,7 @@ async function start() {
   S.started = true;
   try { S.me = await getJson('/me'); } catch (e) { toast(e.message, 600000); return; }
   $('#userBtn').textContent = S.me.user.name || S.me.user.email || '';
+  if (S.me.gatewayUrl) { $('#allApps').href = S.me.gatewayUrl; $('#allApps').hidden = false; } // back to EveryApp, like the starter's "All apps"
   EXP = ReceiptLogic.parseExp(S.me.lists.exp); VEN = ReceiptLogic.parseVen(S.me.lists.ven); L = ReceiptLogic.make(EXP, VEN);
   const dl = document.createElement('datalist'); dl.id = 'vendorList'; dl.innerHTML = VEN.map((v) => `<option value="${esc(v.name)}"></option>`).join(''); document.body.appendChild(dl);
   $('#purpose').innerHTML = S.me.purposes.map((p) => `<option value="${p[0]}">${esc(p[1])}</option>`).join('');

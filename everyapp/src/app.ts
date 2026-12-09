@@ -1,6 +1,6 @@
 // The Receipt Sorter's routes. The Gateway signs people in: `user` is the verified Gateway
 // identity, and every query is scoped to user.id. Nothing here trusts who a client says it is.
-import type { EveryAppUser } from "@every-app/sdk/server";
+import { gatewayUrl, type EveryAppUser } from "@every-app/sdk/server";
 import * as assets from "./assets.ts";
 import * as db from "./db.ts";
 import { buildPackage, type PackFile } from "./exporter.ts";
@@ -32,6 +32,11 @@ const pub = (r: Row) => ({
   readMode: r.read_mode, result: r.result, purpose: r.purpose, project: r.project, edits: r.edits, date: r.receipt_date, total: r.total,
   vendor: r.vendor, model: r.model, cost: r.cost_usd, submissionId: r.submission_id, createdAt: r.created_at,
 });
+
+/** The Gateway's origin, for the "All apps" link back to it; null where there's none (tests). */
+function gatewayHome(env: ReceiptsEnv): string | null {
+  try { return new URL(gatewayUrl(env)).origin; } catch { return null; }
+}
 
 function randomToken() {
   const b = crypto.getRandomValues(new Uint8Array(5));
@@ -114,7 +119,7 @@ async function api(request: Request, env: ReceiptsEnv, me: Row, deps: Deps, url:
   switch (route) {
     case "GET /me":
       return json({
-        user: { email: me.email, name: me.name }, settings: me.settings, inboundAddress: inbound.addressFor(env, me),
+        user: { email: me.email, name: me.name }, settings: me.settings, gatewayUrl: gatewayHome(env), inboundAddress: inbound.addressFor(env, me),
         inboundConfigured: !!(env.INBOUND_ADDRESS || "").includes("@"), inboundPlain: (env.INBOUND_ADDRESS || "").trim(),
         reader: deps.claude() ? "claude" : "mock", purposes: lists.PURPOSES, lists: { exp: lists.EXP_TXT, ven: lists.VEN_TXT },
       });
